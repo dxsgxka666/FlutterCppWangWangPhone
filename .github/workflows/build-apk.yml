@@ -18,6 +18,7 @@ jobs:
 
       - uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.44.8'
           channel: 'stable'
 
       - name: Find Flutter project directory
@@ -39,7 +40,7 @@ jobs:
 
       - name: Build APK
         working-directory: ${{ steps.find_app.outputs.dir }}
-        run: flutter build apk --release --android-skip-build-dependency-validation
+        run: flutter build apk --release
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
