@@ -20,14 +20,29 @@ jobs:
         with:
           channel: 'stable'
 
+      - name: Find Flutter project directory
+        id: find_app
+        run: |
+          PUBSPEC=$(find . -maxdepth 4 -name "pubspec.yaml" | head -n 1)
+          if [ -z "$PUBSPEC" ]; then
+            echo "ERROR: No pubspec.yaml found in repo!"
+            ls -la
+            exit 1
+          fi
+          APP_DIR=$(dirname "${PUBSPEC#./}")
+          echo "Found Flutter project at: $APP_DIR"
+          echo "dir=$APP_DIR" >> "$GITHUB_OUTPUT"
+
       - name: Install dependencies
+        working-directory: ${{ steps.find_app.outputs.dir }}
         run: flutter pub get
 
       - name: Build APK
+        working-directory: ${{ steps.find_app.outputs.dir }}
         run: flutter build apk --release
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: app-release-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: ${{ steps.find_app.outputs.dir }}/build/app/outputs/flutter-apk/app-release.apk
